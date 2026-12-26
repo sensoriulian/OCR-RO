@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="fundal">#F6F7F4</color><color name="icoana">#0F5C4D</color>
+<style name="Tema" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/fundal</item></style></resources>

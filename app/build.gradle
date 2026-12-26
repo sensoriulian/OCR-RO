@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'ro.sensoriulian.ocrro'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ro.sensoriulian.ocrro'
+        minSdk 28
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.${versionCode}"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    signingConfigs {
+        // Cheie fixă, ca versiunile noi să se instaleze peste cele vechi. Doar pentru instalare directă, nu pentru Play Store.
+        personal {
+            storeFile file('semnare.p12')
+            storeType 'PKCS12'
+            storePassword 'ocrro2026'
+            keyAlias 'ocrro'
+            keyPassword 'ocrro2026'
+        }
+    }
+    buildTypes {
+        debug { ndk { abiFilters 'x86_64' } } // doar pentru testele pe emulator
+        release {
+            signingConfig signingConfigs.personal
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true }
+    androidResources { noCompress 'traineddata' }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1'
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core-ktx:1.6.1'
+}

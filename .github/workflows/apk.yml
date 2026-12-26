@@ -1,0 +1,63 @@
+name: APK
+on:
+  push:
+    branches: [main, 'proba/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MODEL: https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/ron.traineddata
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: mkdir -p app/src/main/assets/tessdata && curl -fsSL --retry 3 -o app/src/main/assets/tessdata/ron.traineddata "$MODEL" && ls -l app/src/main/assets/tessdata && sha256sum app/src/main/assets/tessdata/*
+      - run: gradle --no-daemon testDebugUnitTest lintVitalRelease assembleRelease
+      - name: Proba fișierelor PDF și Word
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils qpdf
+          qpdf --check app/build/probe/proba.pdf
+          pdftotext app/build/probe/proba.pdf - | tee /dev/stderr | grep -q 'Știință și țară, împreună'
+      - run: cp app/build/outputs/apk/release/app-release.apk OCR-RO.apk && ls -l OCR-RO.apk && "$ANDROID_HOME"/build-tools/35.0.0/aapt2 dump permissions OCR-RO.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: APK, path: OCR-RO.apk, if-no-files-found: error }
+  telefon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: mkdir -p app/src/main/assets/tessdata && curl -fsSL --retry 3 -o app/src/main/assets/tessdata/ron.traineddata "$MODEL"
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          script: bash .github/proba.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturi, path: capturi }
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [apk, telefon]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: APK, path: gata }
+      - run: gh release create "v1.0.${{ github.run_number }}" gata/OCR-RO.apk --target "$GITHUB_SHA" --title "OCR RO 1.0.${{ github.run_number }}" --notes-file docs/note-versiune.md
+        env: { GH_TOKEN: '${{ github.token }}' }
