@@ -4,9 +4,6 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 import java.util.zip.ZipFile
-import javax.imageio.ImageIO
-import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
 
 class NucleuTest {
     private fun l(t: String, x: Int, y: Int, bloc: Int = 0, sig: Float = 1f) =
@@ -47,6 +44,11 @@ class NucleuTest {
         assertEquals(1, potriveste("doar unul", r).size)
     }
 
+    @Test fun cifreVerificate() {
+        val r = verificaCifre(listOf(l("Pret 3,50 lei", 0, 0), l("0721", 0, 30)), listOf(l("Pret 5,50 lei", 0, 0), l("0721", 0, 30)))
+        assertEquals(setOf("3,50"), aseaza(r, Asezare.PARAGRAFE).nesigure)
+    }
+
     @Test fun nume() {
         assertEquals("Factura 12 2026", numeFisier("Factura 12/2026"))
         assertEquals("Document", numeFisier("///"))
@@ -55,7 +57,7 @@ class NucleuTest {
 
     @Test fun fisiere() {
         val dir = File("build/probe").apply { mkdirs() }
-        val jpeg = ByteArrayOutputStream().also { ImageIO.write(BufferedImage(1000, 1400, BufferedImage.TYPE_INT_RGB), "jpg", it) }.toByteArray()
+        val jpeg = javaClass.getResourceAsStream("/pagina.jpg")!!.readBytes()
         val randuri = listOf(Rand("Știință și țară, împreună", Cutie(100, 100, 800, 140)), Rand("Total: 125,50 lei", Cutie(100, 200, 600, 240)))
         File(dir, "proba.pdf").outputStream().use { scriePdf("Probă ș", listOf(PaginaPdf(jpeg, 1000, 1400, randuri), PaginaPdf(jpeg, 1000, 1400, randuri)), it) }
         File(dir, "proba.docx").outputStream().use { scrieDocx("Probă <1>", listOf("Știință & <țară>\n\nrând", "Pagina doi"), it) }

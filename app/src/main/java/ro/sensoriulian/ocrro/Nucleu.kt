@@ -102,6 +102,24 @@ fun dinHocr(hocr: String): List<Linie> {
 }
 
 /**
+ * Marchează ca nesigure cuvintele cu cifre pe care al doilea motor le-a citit altfel în același loc.
+ * O cifră greșită într-un preț nu se vede din context, iar motorul care greșește se crede adesea sigur.
+ */
+fun verificaCifre(linii: List<Linie>, altele: List<Linie>): List<Linie> {
+    fun cifre(s: String) = s.filter(Char::isDigit)
+    val martori = altele.flatMap { it.cuvinte }
+    return linii.map { l ->
+        l.copy(cuvinte = l.cuvinte.map { c ->
+            val n = cifre(c.text)
+            val confirmat = n.isEmpty() || martori
+                .filter { m -> m.cutie.sus < c.cutie.mijloc && m.cutie.jos > c.cutie.mijloc && m.cutie.st < c.cutie.dr && m.cutie.dr > c.cutie.st }
+                .sortedBy { it.cutie.st }.joinToString("") { cifre(it.text) }.contains(n)
+            if (confirmat) c else c.copy(siguranta = 0f)
+        })
+    }
+}
+
+/**
  * Leagă textul (poate corectat de om) de locurile din poză, pentru stratul ascuns din PDF.
  * Cu același număr de rânduri legătura e exactă, altfel rândurile se împart proporțional.
  */

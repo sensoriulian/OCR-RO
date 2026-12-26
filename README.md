@@ -9,7 +9,7 @@ Aplicație Android care citește textul din poze, documente scanate și PDF-uri.
 - Scanează cu camera: găsește marginile, îndreaptă foaia, mai multe pagini odată
 - Deschide poze din galerie și PDF-uri, sau le primește din alte aplicații prin „Distribuie”
 - Scoate umbrele din poze
-- Recunoaște textul românesc cu diacritice și marchează cuvintele nesigure
+- Recunoaște textul românesc cu diacritice și marchează cuvintele nesigure; cifrele sunt verificate cu două motoare OCR
 - Arată poza lângă text, ca să corectezi
 - Salvează sau trimite ca PDF cu text căutabil, Word sau TXT
 - Păstrează documentele într-o arhivă cu căutare (merge și fără diacritice)

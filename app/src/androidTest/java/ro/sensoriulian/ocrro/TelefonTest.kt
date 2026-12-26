@@ -73,7 +73,8 @@ class TelefonTest {
         }
         for (motor in Motor.entries) {
             val c = aseaza(Motoare.citeste(ctx, pozaBon(), motor), Asezare.RANDURI)
-            Log.i("PROBA", "$motor bon:\n${c.text}")
+            Log.i("PROBA", "$motor bon, nesigure ${c.nesigure}:\n${c.text}")
+            for (pret in bon.map { it.second }) assertTrue("$motor $pret greșit și nemarcat", pret in c.text || c.nesigure.any { it.any(Char::isDigit) })
             assertTrue(c.text.lines().any { it.startsWith("TOTAL") && it.endsWith("45,85") })
         }
     }

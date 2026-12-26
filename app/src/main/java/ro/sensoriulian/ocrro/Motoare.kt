@@ -14,7 +14,7 @@ enum class Motor { PRECIS, RAPID }
 
 object Motoare {
     fun citeste(ctx: Context, b: Bitmap, motor: Motor): List<Linie> =
-        if (motor == Motor.PRECIS) tesseract(ctx, b) else mlkit(b)
+        if (motor == Motor.PRECIS) verificaCifre(tesseract(ctx, b), mlkit(b)) else mlkit(b)
 
     private fun mlkit(b: Bitmap): List<Linie> {
         fun Rect?.cutie() = this?.let { Cutie(it.left, it.top, it.right, it.bottom) } ?: Cutie(0, 0, 1, 1)

@@ -348,7 +348,7 @@ private fun DialogSetari(m: AppModel, titlu: String = "Setări", nota: String? =
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 nota?.let { Text(it) }
                 Alegere("Cum citește", listOf(
-                    Triple(Motor.PRECIS, "Precis", "Model pentru română. Mai lent."),
+                    Triple(Motor.PRECIS, "Precis", "Model pentru română, cu cifrele verificate de două ori. Mai lent."),
                     Triple(Motor.RAPID, "Rapid", "Pentru texte scurte și alte limbi cu litere latine."),
                 ), s.motor) { m.schimbaSetari(s.copy(motor = it)) }
                 Alegere("Cum așază textul", listOf(
